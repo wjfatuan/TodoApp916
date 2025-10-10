@@ -1,5 +1,6 @@
 package co.edu.uan.todoapp916.ui.home
 
+import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -13,6 +14,9 @@ import androidx.navigation.findNavController
 import androidx.navigation.fragment.findNavController
 import co.edu.uan.todoapp916.R
 import co.edu.uan.todoapp916.databinding.FragmentHomeBinding
+import java.io.File
+import java.io.PrintStream
+import java.util.Scanner
 
 class HomeFragment : Fragment() {
 
@@ -42,7 +46,13 @@ class HomeFragment : Fragment() {
         binding.lvTasks.setOnItemClickListener { parent, view, position, id ->
             val bundle = Bundle()
             bundle.putBoolean("param1", false)
-            navController.navigate(R.id.action_navigation_home_to_navigation_notifications)
+//            navController.navigate(R.id.action_navigation_home_to_navigation_notifications)
+            writeDataToFile()
+        }
+
+        binding.btnRefresh.setOnClickListener {
+            readDataFromFile()
+            adapter.notifyDataSetChanged()
         }
 
         return root
@@ -54,6 +64,27 @@ class HomeFragment : Fragment() {
         while(data>=0) {
             data = input.read()
             Log.d("data", data.toChar().toString())
+        }
+        input.close()
+    }
+
+    fun writeDataToFile() {
+        val output =
+            PrintStream(requireContext().openFileOutput("ejemplo.txt", Context.MODE_PRIVATE))
+        output.println("Hola mundo!")
+        output.close()
+    }
+
+    fun readDataFromFile() {
+        val f = File(requireContext().filesDir, "ejemplo.txt")
+        println("File size : ${f.length()}")
+        val input = Scanner(requireContext().openFileInput("ejemplo.txt"))
+        input.use {
+            while (input.hasNextLine()) {
+                val s = input.nextLine()
+                if(s!=null)
+                    tasks.add(s)
+            }
         }
         input.close()
     }
